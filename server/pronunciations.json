@@ -1,0 +1,34 @@
+{
+  "global": {
+    "migraine": "mai-grayn",
+    "Aaron": "Aron",
+    "Malaki": "Malakai",
+    "Ms": "Miz",
+    "Jr": "Junior",
+    "Sr": "Senior",
+    "Prof": "Professor",
+    "Sgt": "Sergeant",
+    "Capt": "Captain",
+    "Lt": "Lieutenant",
+    "Col": "Colonel",
+    "Rev": "Reverend",
+    "Mbps": "megabits per second",
+    "Gbps": "gigabits per second",
+    "Kbps": "kilobits per second",
+    "GB": "gigabytes",
+    "TB": "terabytes",
+    "kHz": "kilohertz",
+    "mph": "miles per hour",
+    "RPM": "Revs Per Minute",
+    "URL": "U R L",
+    "JSON": "jay-son",
+    "AWS": "A-W S",
+    "LED": "L E D",
+    "WiFi": "Wi-Fi"
+  },
+  "voices": {
+    "bm_lewis": {
+      "Dante": "Duntay"
+    }
+  }
+}

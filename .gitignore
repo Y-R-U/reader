@@ -1,0 +1,24 @@
+.DS_Store
+
+# Runtime data and secrets
+server/.venv/
+server/__pycache__/
+server/jobs/
+server/library.json
+server/worker.log
+server/.reader_password
+
+# Android/Gradle output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# Published/generated artifacts
+web/downloads/*.apk
+*.apk
+
+# Logs and temp files
+*.log
+*.tmp
+docs/*.before-*

@@ -1,0 +1,10 @@
+fastapi==0.115.*
+uvicorn[standard]==0.32.*
+python-multipart==0.0.*
+sse-starlette==2.1.*
+kokoro==0.9.4
+soundfile==0.12.*
+numpy<2.3
+ebooklib==0.18
+beautifulsoup4==4.12.*
+pypdf==5.1.*

@@ -1,0 +1,16 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.airon.abreader"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.airon.abreader"
+        minSdk 26
+        targetSdk 35
+        versionCode 14
+        versionName "2.3"
+    }
+}
