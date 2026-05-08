@@ -24,7 +24,8 @@
     "JSON": "jay-son",
     "AWS": "A-W S",
     "LED": "L E D",
-    "WiFi": "Wi-Fi"
+    "WiFi": "Wi-Fi",
+    "911": "9-1-1"
   },
   "voices": {
     "bm_lewis": {

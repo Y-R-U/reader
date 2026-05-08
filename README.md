@@ -26,6 +26,18 @@ That keeps the code in this repo while leaving existing generated audiobooks, li
 
 ## Common Tasks
 
+Text cleanup rules that remove source watermarks before conversion live in:
+
+```text
+server/text_cleanup.json
+```
+
+Pronunciation replacements live in:
+
+```text
+server/pronunciations.json
+```
+
 After changing files in `web/`, sync the bundled Android copy:
 
 ```bash

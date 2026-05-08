@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_ROOT = Path(os.environ.get("TTS_DATA_DIR", str(ROOT))).expanduser()
 JOBS_DIR = DATA_ROOT / "jobs"
 PRONUNCIATIONS_PATH = ROOT / "pronunciations.json"
+TEXT_CLEANUP_PATH = ROOT / "text_cleanup.json"
 SAMPLE_RATE = 24_000
 MP3_BITRATE = "96k"
 
@@ -162,6 +163,45 @@ def _apply_pronunciations(text: str, voice: str | None = None) -> str:
     return pattern.sub(lambda m: entries[m.group(0).lower()], text)
 
 
+_cleanup_cache = None
+def _load_text_cleanup():
+    global _cleanup_cache
+    if _cleanup_cache is not None:
+        return _cleanup_cache
+    if not TEXT_CLEANUP_PATH.exists():
+        _cleanup_cache = {"remove_phrases": []}
+        return _cleanup_cache
+    try:
+        import json
+        raw = json.loads(TEXT_CLEANUP_PATH.read_text())
+        remove_phrases = raw.get("remove_phrases", [])
+        _cleanup_cache = {
+            "remove_phrases": [
+                str(phrase).strip()
+                for phrase in remove_phrases
+                if str(phrase).strip()
+            ],
+        }
+    except Exception as e:
+        log.warning("text_cleanup.json parse failed: %s", e)
+        _cleanup_cache = {"remove_phrases": []}
+    return _cleanup_cache
+
+
+def _apply_text_cleanup(text: str) -> str:
+    import re
+    config = _load_text_cleanup()
+    for phrase in config.get("remove_phrases", []):
+        # Remove standalone watermark lines first, then inline occurrences.
+        line_pattern = re.compile(r"(?im)^[^\S\r\n]*" + re.escape(phrase) + r"[^\S\r\n]*$")
+        text = line_pattern.sub("", text)
+        text = re.sub(re.escape(phrase), "", text, flags=re.IGNORECASE)
+    text = re.sub(r"[ \t]{2,}", " ", text)
+    text = re.sub(r"[ \t]+\n", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    return text.strip()
+
+
 def _ffmpeg_encode_process(output_mp3: Path) -> subprocess.Popen:
     return subprocess.Popen(
         [
@@ -214,7 +254,8 @@ def _process(job_dir: Path, pipelines: dict) -> None:
         pipe = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M")
         pipelines[lang] = pipe
 
-    text = _apply_pronunciations(book.text, voice)
+    text = _apply_text_cleanup(book.text)
+    text = _apply_pronunciations(text, voice)
     voice_arg = _resolve_voice(voice, pipe)
 
     total_chars = max(1, len(text))
