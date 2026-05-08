@@ -196,6 +196,7 @@ def _apply_text_cleanup(text: str) -> str:
         line_pattern = re.compile(r"(?im)^[^\S\r\n]*" + re.escape(phrase) + r"[^\S\r\n]*$")
         text = line_pattern.sub("", text)
         text = re.sub(re.escape(phrase), "", text, flags=re.IGNORECASE)
+    text = re.sub(r"(?<=\S)[ \t]*(?:\r?\n)+[ \t]*(['\"’”])(?=\s|$|[.,!?;:])", r"\1", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
     text = re.sub(r"[ \t]+\n", "\n", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
