@@ -110,6 +110,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         cleanupActiveRecorder();
         unregisterNoisyReceiver();
+        stopPlaybackService();
         if (mediaSession != null) {
             mediaSession.setActive(false);
             mediaSession.release();
@@ -155,6 +156,7 @@ public class MainActivity extends Activity {
                 updateMediaMetadata();
                 if (mediaSession != null) mediaSession.setActive(true);
                 updateMediaPlaybackState();
+                if (playing) startPlaybackService();
             });
         }
 
@@ -443,12 +445,31 @@ public class MainActivity extends Activity {
             registerNoisyReceiver();
             if (!playbackWakeLock.isHeld()) playbackWakeLock.acquire();
             if (mediaSession != null) mediaSession.setActive(true);
+            startPlaybackService();
         } else {
             unregisterNoisyReceiver();
             if (playbackWakeLock.isHeld()) playbackWakeLock.release();
             if (mediaSession != null && hasMedia) mediaSession.setActive(true);
+            stopPlaybackService();
         }
         updateMediaPlaybackState();
+    }
+
+    private void startPlaybackService() {
+        if (mediaSession == null) return;
+        Intent intent = new Intent(this, PlaybackService.class);
+        intent.putExtra(PlaybackService.EXTRA_SESSION_TOKEN, mediaSession.getSessionToken());
+        intent.putExtra(PlaybackService.EXTRA_TITLE, mediaTitle);
+        intent.putExtra(PlaybackService.EXTRA_ARTIST, mediaArtist);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent);
+        } else {
+            startService(intent);
+        }
+    }
+
+    private void stopPlaybackService() {
+        stopService(new Intent(this, PlaybackService.class));
     }
 
     private void updateMediaMetadata() {
