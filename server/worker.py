@@ -143,24 +143,56 @@ def _load_pronunciations():
 
 
 def _normalize_pronunciation_entries(entries: dict) -> dict:
+    # Each entry is either a plain string (case-insensitive match) or an
+    # object {"to": "...", "case": "sensitive"|"insensitive"}. We split into
+    # two buckets so the matcher can apply two passes.
+    insensitive: dict = {}
+    sensitive: dict = {}
     if not isinstance(entries, dict):
-        return {}
-    return {k.lower(): v for k, v in entries.items() if k and v}
+        return {"insensitive": insensitive, "sensitive": sensitive}
+    for k, v in entries.items():
+        if not k or not v:
+            continue
+        if isinstance(v, str):
+            insensitive[k.lower()] = v
+        elif isinstance(v, dict):
+            target = v.get("to")
+            if not target:
+                continue
+            if v.get("case") == "sensitive":
+                sensitive[k] = target
+            else:
+                insensitive[k.lower()] = target
+    return {"insensitive": insensitive, "sensitive": sensitive}
 
 
 def _apply_pronunciations(text: str, voice: str | None = None) -> str:
     import re
     config = _load_pronunciations()
-    entries = dict(config.get("global", {}))
+    g = config.get("global", {"insensitive": {}, "sensitive": {}})
+    insensitive = dict(g.get("insensitive", {}))
+    sensitive = dict(g.get("sensitive", {}))
     if voice:
-        entries.update(config.get("voices", {}).get(voice, {}))
-    if not entries:
-        return text
-    pattern = re.compile(
-        r"\b(" + "|".join(re.escape(k) for k in entries.keys()) + r")\b",
-        re.IGNORECASE,
-    )
-    return pattern.sub(lambda m: entries[m.group(0).lower()], text)
+        v = config.get("voices", {}).get(voice, {"insensitive": {}, "sensitive": {}})
+        insensitive.update(v.get("insensitive", {}))
+        sensitive.update(v.get("sensitive", {}))
+
+    # Case-sensitive pass runs first so e.g. "LED" gets rewritten before
+    # any insensitive rule could match "led" as a word.
+    if sensitive:
+        pattern = re.compile(
+            r"\b(" + "|".join(re.escape(k) for k in sensitive.keys()) + r")\b"
+        )
+        text = pattern.sub(lambda m: sensitive[m.group(0)], text)
+
+    if insensitive:
+        pattern = re.compile(
+            r"\b(" + "|".join(re.escape(k) for k in insensitive.keys()) + r")\b",
+            re.IGNORECASE,
+        )
+        text = pattern.sub(lambda m: insensitive[m.group(0).lower()], text)
+
+    return text
 
 
 _cleanup_cache = None

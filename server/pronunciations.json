@@ -22,10 +22,12 @@
     "RPM": "Revs Per Minute",
     "URL": "U R L",
     "JSON": "jay-son",
-    "AWS": "A-W S",
-    "LED": "L E D",
+    "AWS": {"to": "A-W S", "case": "sensitive"},
+    "LED": {"to": "L E D", "case": "sensitive"},
     "WiFi": "Wi-Fi",
-    "911": "9-1-1"
+    "911": "9-1-1",
+    "vs": "versus",
+    "we'd": "we had"
   },
   "voices": {
     "bm_lewis": {
